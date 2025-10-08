@@ -1,6 +1,6 @@
 package com.ashokit.request;
 
-import java.time.LocalDate;
+import org.springframework.format.annotation.DateTimeFormat;
 
 
 public class SearchRequest {
@@ -8,8 +8,10 @@ public class SearchRequest {
     public String planName;
     public String planStatus;
     public String gender;
-    public LocalDate startDate;
-    public LocalDate endDate;
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    public String startDate;
+    @DateTimeFormat(pattern = "yyyy-MM-dd")
+    public String endDate;
 
     public String getPlanName() {
         return planName;
@@ -35,19 +37,30 @@ public class SearchRequest {
         this.gender = gender;
     }
 
-    public LocalDate getStartDate() {
+    public String getStartDate() {
         return startDate;
     }
 
-    public void setStartDate(LocalDate startDate) {
+    public void setStartDate(String startDate) {
         this.startDate = startDate;
     }
 
-    public LocalDate getEndDate() {
+    public String getEndDate() {
         return endDate;
     }
 
-    public void setEndDate(LocalDate endDate) {
+    public void setEndDate(String endDate) {
         this.endDate = endDate;
+    }
+
+    @Override
+    public String toString() {
+        return "SearchRequest{" +
+                "planName='" + planName + '\'' +
+                ", planStatus='" + planStatus + '\'' +
+                ", gender='" + gender + '\'' +
+                ", startDate=" + startDate +
+                ", endDate=" + endDate +
+                '}';
     }
 }
