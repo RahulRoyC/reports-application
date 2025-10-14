@@ -40,7 +40,17 @@ public class CitizenController {
     public void excelExport(HttpServletResponse response){
         response.setContentType("application/octet-stream");
         response.addHeader("Content-Disposition", "attachment;filename=Plans.xls");
-        reportService.exportExcel(response);
+        try {
+            reportService.exportExcel(response);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+    @GetMapping("/pdf")
+    public void pdfExport(HttpServletResponse response, SearchRequest request) throws Exception {
+        response.setContentType("application/pdf");
+        response.addHeader("Content-Disposition", "attachment;filename=Plans.pdf");
+        reportService.exportPdf(response, request);
     }
 
     private void extracted(Model model) {

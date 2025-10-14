@@ -14,8 +14,8 @@ public interface ReportService {
 
     public List<CitizenPlan> search(SearchRequest request);
 
-    public Boolean exportExcel(HttpServletResponse response);
+    public Boolean exportExcel(HttpServletResponse response) throws Exception;
 
-    public Boolean exportPdf();
+    public Boolean exportPdf(HttpServletResponse response, SearchRequest request) throws Exception;
 
 }

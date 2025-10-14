@@ -3,26 +3,31 @@ package com.ashokit.Service;
 import com.ashokit.entity.CitizenPlan;
 import com.ashokit.repository.CitizenPlanRepo;
 import com.ashokit.request.SearchRequest;
-import jakarta.servlet.ServletOutputStream;
+import com.ashokit.util.EmailSender;
+import com.ashokit.util.ExcelGenerator;
+import com.ashokit.util.PdfGenerator;
+import com.lowagie.text.*;
 import jakarta.servlet.http.HttpServletResponse;
-import org.apache.poi.hssf.usermodel.HSSFWorkbook;
-import org.apache.poi.ss.usermodel.Row;
-import org.apache.poi.ss.usermodel.Sheet;
-import org.apache.poi.ss.usermodel.Workbook;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Example;
 import org.springframework.stereotype.Service;
-
-import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.OutputStream;
+import java.awt.*;
+import java.io.File;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Service
 public class ReportServiceImpl implements ReportService {
+
+    @Autowired
+    private EmailSender emailSender;
+
+    @Autowired
+    private PdfGenerator pdfGenerator;
+
+    @Autowired
+    private ExcelGenerator excelGenerator;
 
     @Autowired
     private CitizenPlanRepo citizenPlanRepo;
@@ -41,6 +46,7 @@ public class ReportServiceImpl implements ReportService {
 
     @Override
     public List<CitizenPlan> search(SearchRequest request) {
+
         CitizenPlan entity = new CitizenPlan();
         if(null!=request.getPlanName() && !"".equals(request.getPlanName())){
             entity.setPlanName(request.getPlanName());
@@ -67,48 +73,31 @@ public class ReportServiceImpl implements ReportService {
     }
 
     @Override
-    public Boolean exportExcel(HttpServletResponse response) {
-        List<CitizenPlan> allData =citizenPlanRepo.findAll();
-        Workbook workbook = new HSSFWorkbook();
-        Sheet sheet =workbook.createSheet("plans-data");
-        Row headerRow = sheet.createRow(0);
-        headerRow.createCell(0).setCellValue("ID");
-        headerRow.createCell(1).setCellValue("Citizen Name");
-        headerRow.createCell(2).setCellValue("Plan Name");
-        headerRow.createCell(3).setCellValue("Plan Status");
-        headerRow.createCell(4).setCellValue("Plan Start Date");
-        headerRow.createCell(5).setCellValue("Plan Start EndDate");
-        headerRow.createCell(6).setCellValue("Benefit Amount");
-
-        List<CitizenPlan> alldata =citizenPlanRepo.findAll();
-
-        int dataRowIndex = 1;
-
-        for(CitizenPlan plan: alldata){
-            Row dataRecords = sheet.createRow(dataRowIndex);
-            dataRecords.createCell(0).setCellValue(plan.getCitizenId());
-            dataRecords.createCell(1).setCellValue(plan.getCitizenName());
-            dataRecords.createCell(2).setCellValue(plan.getPlanName());
-            dataRecords.createCell(3).setCellValue(plan.getPlanStatus());
-            dataRecords.createCell(4).setCellValue(plan.getPlanStartDate());
-            dataRecords.createCell(5).setCellValue(plan.getPlanEndDate());
-            if(null !=plan.getBenefitAmt()) {
-                dataRecords.createCell(6).setCellValue(plan.getBenefitAmt());
-            }
-            dataRowIndex++;
-        }
-
-        try( ServletOutputStream outputStream = response.getOutputStream();){
-            workbook.write(outputStream);
-            workbook.close();
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+    public Boolean exportExcel(HttpServletResponse response) throws Exception {
+        File f = new File("Plans.xls");
+        List<CitizenPlan> plans = citizenPlanRepo.findAll();
+        excelGenerator.generate(response, plans,f);
+        String subject =" Test email subject";
+        String body ="<h1>Test email body</h1>";
+        String to = "rahulrycd@gmail.com";
+        emailSender.sendEmail(subject,body,to,f);
+        f.delete();
         return true;
     }
 
     @Override
-    public Boolean exportPdf() {
-        return null;
+    public Boolean exportPdf(HttpServletResponse response, SearchRequest request) throws Exception {
+        File f = new File("Plans.pdf");
+        List<CitizenPlan> plans = citizenPlanRepo.findAll();
+        pdfGenerator.generate(response, plans,f);
+
+        String subject =" Test email subject";
+        String body ="<h1>Test email body</h1>";
+        String to = "rahulrycd@gmail.com";
+        emailSender.sendEmail(subject,body,to,f);
+
+        f.delete();
+
+        return true;
     }
 }

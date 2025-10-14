@@ -138,7 +138,7 @@
         </c:if>
 
         <div class="mt-3">
-            Export : <a href="excel">Excel</a> | <a href="/export/pdf">Pdf</a>
+            Export : <a href="excel">Excel</a> | <a href="pdf">Pdf</a>
         </div>
     </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
